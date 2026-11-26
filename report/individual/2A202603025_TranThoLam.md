@@ -12,39 +12,39 @@ Ghi **trước** khi chạy `scripts/pp_sweep.py`, rồi commit và push ngay (l
 
 ## 2. Tập A: sửa tay và tune
 
-## 2. Tập A: sửa tay và tune
-
 | Cấu hình | Xóa | Thêm | Sửa | Chi phí |
 |---|---:|---:|---:|---:|
-| Gốc | 0 | 1 | 2 | 2.0 |
-| `best_config.json` | 0 | 1 | 2 | 2.0 |
+| Gốc | 7 | 3 | 1 | 5.6 |
+| `best_config.json` | 7 | 3 | 1 | 5.6 |
 
-- Tham số đã đổi trong `best_config.json`: Không có tham số nào thay đổi so với cấu hình gốc (`score_thr=0.1`, `min_points=0`, `size_pad_m=0.1`, `thr_car=0.1`).
+- Tham số đã đổi trong `best_config.json`: Không có tham số nào thay đổi so với cấu hình gốc (`score_thr=0.1`, `min_points=0`).
 - Kết quả leave-one-out (dán các dòng `scripts/pp_sweep.py` in ra):
-  ```text
-  s03f10: cấu hình chọn {'score_thr': '0.1', 'min_points': '0', 'size_pad_m': '0.1', 'thr_car': '0.1'} → 1.0 (tốt nhất có thể 1.0)
-  s04f31: cấu hình chọn {'score_thr': '0.1', 'min_points': '0', 'size_pad_m': '0.1', 'thr_car': '0.1'} → 0.0 (tốt nhất có thể 0.0)
-  s05f12: cấu hình chọn {'score_thr': '0.1', 'min_points': '0', 'size_pad_m': '0.1', 'thr_car': '0.1'} → 1.0 (tốt nhất có thể 1.0)
+
+    s01f09: cấu hình chọn {'score_thr': '0.1', 'min_points': '0'} → 3.4 (tốt nhất có thể 3.4)
+    s03f40: cấu hình chọn {'score_thr': '0.1', 'min_points': '0'} → 0.3 (tốt nhất có thể 0.3)
+    s04f48: cấu hình chọn {'score_thr': '0.1', 'min_points': '0'} → 1.9 (tốt nhất có thể 1.9)
+
+- Cấu hình có ổn định trên từng frame không? Vì sao tôi vẫn chọn (hoặc không chọn) nó: Cấu hình ổn định tuyệt đối trên cả 3 frame tập A (`s01f09`, `s03f40`, `s04f48`), chi phí leave-one-out bằng đúng `oracle` (tốt nhất có thể) ở mọi lượt kiểm tra chéo nên tôi giữ cấu hình này làm `best_config.json` cho tập B.
 
 ## 3. Trước/sau (bước 8)
 
-![so sánh](../../d14_2A202603025/compare/s03f10.jpg)
+![so sánh](../../d14_025/compare/s01f09.jpg)
 
-- `scripts/pp_compare.py` báo giảm **0%** công sửa trên tập A (tổng chi phí giữ nguyên `2.0` so với cấu hình gốc `2.0` trên cả 3 frame: `s03f10 = 1.0`, `s04f31 = 0.0`, `s05f12 = 1.0`).
-- Dự đoán ở mục 1 đúng hay sai? Giải thích bằng số box xóa/thêm/sửa: Dự đoán ở mục 1 **đúng**. Trên tập A, cấu hình gốc có `xóa = 0`, `thêm = 1`, `sửa = 2` (tổng chi phí `2.0`). Khi thử nâng ngưỡng tin cậy (`score_thr` từ `0.2` lên `0.5` hoặc `thr_car = 0.3`) hay tăng `min_points` (`5`, `10`), số hộp cần xóa vẫn bằng `0` nhưng số vật thể thật bị bỏ sót tăng vọt (`thêm` tăng từ `1` lên `2 → 28`), kéo tổng chi phí tăng lên `3.0 → 29.5`. Còn khi thử nới `size_pad_m` (`0.1` đến `0.25`), số hộp `xóa / thêm / sửa` vẫn giữ nguyên `0 / 1 / 2` nên cấu hình gốc vẫn là lựa chọn tối ưu nhất.
+- `scripts/pp_compare.py` báo giảm **0%** công sửa trên tập A (tổng chi phí giữ nguyên `5.6` so với cấu hình gốc `5.6` trên cả 3 frame: `s01f09 = 3.4`, `s03f40 = 0.3`, `s04f48 = 1.9`).
+- Dự đoán ở mục 1 đúng hay sai? Giải thích bằng số box xóa/thêm/sửa: Dự đoán giữ ngưỡng thấp (`score_thr=0.1`, `min_points=0`) **đúng** về mặt lựa chọn cấu hình. Trên tập A của `025`, cấu hình gốc có `xóa = 7`, `thêm = 3`, `sửa = 1` (tổng chi phí `5.6`). Khi nâng `score_thr` lên `0.2` hoặc `min_points` lên `5`, số hộp thừa vẫn giữ nguyên (`xóa = 7`) nhưng số vật thể thật bị bỏ sót tăng lên (`thêm = 4`), đẩy chi phí lên `6.6`. Khi nâng `score_thr` lên `0.3–0.5`, số hộp xóa giảm từ `7` xuống `5 → 3` nhưng số vật bị bỏ sót tăng vọt (`thêm` từ `3` lên `31 → 44`), làm tổng chi phí tăng lên `33.0 → 53.8`.
 
 ## 4. Tập B
 
-Số đo từ `scripts/pp_prelabel.py --frames d14_2A202603025/frames_B.txt --config d14_2A202603025/best_config.json --gt d14_2A202603025/ref_B.json`:
+Số đo từ `scripts/pp_prelabel.py --frames d14_025/frames_B.txt --config d14_025/best_config.json --gt d14_025/ref_B.json`:
 
 | Xóa | Thêm | Sửa | Chi phí |
 |---:|---:|---:|---:|
-| [Chờ Bước 9] | [Chờ Bước 9] | [Chờ Bước 9] | [Chờ Bước 9] |
+| 37 | 4 | 1 | 15.6 |
 
-- Loại box tốn công sửa nhất ở tập B: [Nhận xét sau khi hoàn thành sửa tay 12 frame tập B trên CVAT]
+- Loại box tốn công sửa nhất ở tập B: Các box dự đoán thừa (`xóa = 37`, chiếm `11.1 / 15.6` tổng chi phí, tập trung nhiều nhất ở `s02f46` với 14 box và `s02f02`, `s02f19` mỗi frame 6 box) do giữ ngưỡng thấp `score_thr=0.1` làm mô hình nhận nhầm các cụm điểm nhiễu/vật tĩnh ven đường thành `Car` hoặc `Cyclist` có điểm tin cậy thấp, kèm theo 4 vật thể bị bỏ sót (`thêm = 4`, chi phí `4.0`) ở các khung hình đông phương tiện hoặc bị che khuất.
 
 ## 5. Giới hạn
 
-- Bộ tham số `best_config.json` chỉ được tinh chỉnh trên 3 frame của tập A (`s03f10`, `s04f31`, `s05f12`), mẫu nhỏ nên dễ bị quá khớp (overfit) vào mật độ vật thể của riêng 3 khung hình này khi áp dụng sang 12 frame tập B.
+- Bộ tham số `best_config.json` chỉ được tinh chỉnh trên 3 frame của tập A (`s01f09`, `s03f40`, `s04f48`), kích thước mẫu nhỏ nên khó đại diện hết mật độ và phân bố vật thể của 12 frame tập B (tập B phát sinh tới 37 box thừa do ngưỡng `score_thr=0.1`).
 - Trọng số PointPillars pre-trained từ bộ dữ liệu KITTI chỉ có 3 lớp (`Car`, `Cyclist`, `Pedestrian`) và vùng nhìn hình nón phía trước ($0\text{–}69.12\text{ m}$), nên phải xoay 4 lượt (`passes=4`) để phủ vòng tròn $50\text{ m}$ quanh xe VF và dùng luật kích thước hậu xử lý để suy đoán `Truck`/`Bus`, dẫn đến dễ sai lệch kích thước hoặc tách hộp với các xe cỡ lớn.
-- Công thức `correction_cost = 0.3·xóa + 1.0·thêm + 0.5·sửa` chỉ là thước đo xấp xỉ trên bài lab, chưa phản ánh trực tiếp thời gian thao tác chuột/phím tắt thực tế của người gán nhãn trong từng tình huống bị che khuất hoặc điểm LiDAR thưa.
+- Công thức `correction_cost = 0.3·xóa + 1.0·thêm + 0.5·sửa` chỉ là thước đo xấp xỉ trên bài lab, chưa phản ánh trực tiếp thời gian thao tác chuột và phím tắt thực tế của người gán nhãn trong từng tình huống bị che khuất hoặc điểm LiDAR thưa.
